@@ -28,13 +28,30 @@
             </thead>
 
             <tbody>
-                @foreach (var Materia in Materias)
+                @foreach (var materia in materias)
                 {
                     <tr>
-                        <td>@Materia.Id</td>
-                        <td>@Materia.Nome</td>
-                        <td>@Materia.Descricao</td>
-                        <td></td>
+                        <td>@materia.Id</td>
+                        <td>@materia.Nome</td>
+                        <td>@materia.Descricao</td>
+
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="@($"/materias/editar/{materia.Id}")"
+                                   class="btn btn-light border text-primary"
+                                   title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a href="#"
+                                   class="btn btn-light border text-danger"
+                                   title="Excluir">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+
+                            </div>
+
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -43,10 +60,10 @@
 </div>
 
 @code {
-    private List<Materia> Materias = new();
+    private List<Materia> materias = new();
 
     protected override void OnInitialized()
     {
-        Materias = MateriaDAO.Listar();
+        materias = MateriaDAO.Listar();
     }
 }

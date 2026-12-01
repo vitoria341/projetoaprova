@@ -29,12 +29,29 @@
             </thead>
 
             <tbody>
-                @foreach (var Topico in Topicos)
+                @foreach (var topico in topicos)
                 {
                     <tr>
-                        <td>@Topico.Id</td>
-                        <td>@Topico.Nome</td>
-                        <td></td>
+                        <td>@topico.Id</td>
+                        <td>@topico.Nome</td>
+
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="@($"/topicos/editar/{topico.Id}")"
+                                       class="btn btn-light border text-primary"
+                                       title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a href="#"
+                                       class="btn btn-light border text-danger"
+                                       title="Excluir">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+
+                            </div>
+
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -43,10 +60,10 @@
 </div>
 
 @code {
-    private List<Topico> Topicos = new();
+    private List<Topico> topicos = new();
 
     protected override void OnInitialized()
     {
-        Topicos = TopicoDAO.Listar();
+        topicos = TopicoDAO.Listar();
     }
 }

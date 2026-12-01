@@ -1,8 +1,9 @@
 ﻿@page "/usuarios/cadastro"
+@page "/usuarios/editar/{Id:int}"
 @rendermode InteractiveServer
 @using projetogrupo.DAO
 @using projetogrupo.Models
-@inject UsuarioDAO UsuarioDAO
+@inject UsuarioDAO dao
 @inject NavigationManager NavigationManager
 
 <PageTitle>Novo Usuário - Sistema de Controle</PageTitle>
@@ -13,76 +14,121 @@
     </div>
 </div>
 
-<div class="custom-table-card p-4">
-    <EditForm Model="usuario" OnValidSubmit="Salvar">
-        <DataAnnotationsValidator />
+@if (Id.HasValue && !usuarioEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Usuario não encontrado.
+        <a href="/usuarios" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+        <EditForm Model="usuario" OnValidSubmit="Salvar">
+            <DataAnnotationsValidator />
 
-        <ValidationSummary class="alert alert-danger" />
+            <ValidationSummary class="alert alert-danger" />
 
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <label for="nome" class="form-label">
-                    Nome
-                </label>
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="nome" class="form-label">
+                        Nome
+                    </label>
 
-                <InputText id="nome"
-                           class="form-control"
-                           @bind-Value="usuario.Nome" />
+                    <InputText id="nome"
+                               class="form-control"
+                               @bind-Value="usuario.Nome" />
 
-                <ValidationMessage For="() => usuario.Nome" />
+                    <ValidationMessage For="() => usuario.Nome" />
+                </div>
             </div>
-        </div>
 
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <label for="email" class="form-label">
-                    E-mail
-                </label>
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="email" class="form-label">
+                        E-mail
+                    </label>
 
-                <InputText id="email"
-                           type="email"
-                           class="form-control"
-                           @bind-Value="usuario.Email" />
+                    <InputText id="email"
+                               type="email"
+                               class="form-control"
+                               @bind-Value="usuario.Email" />
 
-                <ValidationMessage For="() => usuario.Email" />
+                    <ValidationMessage For="() => usuario.Email" />
+                </div>
             </div>
-        </div>
 
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <label for="senha" class="form-label">
-                    Senha
-                </label>
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="senha" class="form-label">
+                        Senha
+                    </label>
 
-                <InputText id="senha"
-                           type="password"
-                           class="form-control"
-                           @bind-Value="usuario.Senha" />
+                    <InputText id="senha"
+                               type="password"
+                               class="form-control"
+                               @bind-Value="usuario.Senha" />
 
-                <ValidationMessage For="() => usuario.Senha" />
+                    <ValidationMessage For="() => usuario.Senha" />
+                </div>
             </div>
-        </div>
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-lg"></i>
-                Salvar
-            </button>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i>
+                    @(Id.HasValue ? "Atualizar" : "Salvar")
+                </button>
 
-            <a href="/usuario" class="btn btn-light border">
-                Cancelar
-            </a>
-        </div>
-    </EditForm>
-</div>
+
+                <a href="/usuario" class="btn btn-light border">
+                    Cancelar
+                </a>
+            </div>
+        </EditForm>
+    </div>
+}
 
 @code {
     private Usuario usuario = new();
+    private bool usuarioEncontrado = true;
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    private string Titulo => Id.HasValue
+        ? "Editar Usuario"
+        : "Cadastro de Usuario";
+
+    protected override void OnParametersSet()
+    {
+        if (!Id.HasValue)
+        {
+            usuario = new Usuario();
+            usuarioEncontrado = true;
+            return;
+        }
+
+        var usuarioCarregado = dao.ObterPorId(Id.Value);
+
+        usuarioEncontrado = usuarioCarregado is not null;
+
+        if (usuarioCarregado is not null)
+        {
+            usuario = usuarioCarregado;
+        }
+    }
 
     private void Salvar()
     {
-        UsuarioDAO.Inserir(usuario);
+        if (Id.HasValue)
+        {
+            dao.Atualizar(usuario);
+        }
+        else
+        {
+            dao.Inserir(usuario);
+        }
 
-        NavigationManager.NavigateTo("/usuario");
+        NavigationManager.NavigateTo("/usuarios");
     }
 }

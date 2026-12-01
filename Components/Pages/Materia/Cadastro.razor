@@ -1,8 +1,9 @@
 ﻿@page "/materias/cadastro"
+@page "/materias/editar/{Id:int}"
 @rendermode InteractiveServer
 @using projetogrupo.DAO
 @using projetogrupo.Models
-@inject MateriaDAO MateriaDAO
+@inject MateriaDAO dao
 @inject NavigationManager NavigationManager
 
 <PageTitle>Nova Matéria - Sistema de Controle</PageTitle>
@@ -13,61 +14,106 @@
     </div>
 </div>
 
-<div class="custom-table-card p-4">
-    <EditForm Model="materia" OnValidSubmit="Salvar">
-        <DataAnnotationsValidator />
+@if (Id.HasValue && !materiaEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Materia não encontrado.
+        <a href="/processos" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+        <EditForm Model="materia" OnValidSubmit="Salvar">
+            <DataAnnotationsValidator />
 
-        <ValidationSummary class="alert alert-danger" />
+            <ValidationSummary class="alert alert-danger" />
 
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <label for="nome" class="form-label">
-                    Nome
-                </label>
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="nome" class="form-label">
+                        Nome
+                    </label>
 
-                <InputText id="nome"
-                           class="form-control"
-                           @bind-Value="materia.Nome" />
-
-                <ValidationMessage For="() => materia.Nome" />
-            </div>
-        </div>
-
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <label for="descricao" class="form-label">
-                    Descrição
-                </label>
-
-                <InputTextArea id="descricao"
+                    <InputText id="nome"
                                class="form-control"
-                               rows="4"
-                               @bind-Value="materia.Descricao" />
+                               @bind-Value="materia.Nome" />
 
-                <ValidationMessage For="() => materia.Descricao" />
+                    <ValidationMessage For="() => materia.Nome" />
+                </div>
             </div>
-        </div>
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-lg"></i>
-                Salvar
-            </button>
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="descricao" class="form-label">
+                        Descrição
+                    </label>
 
-            <a href="/materia" class="btn btn-light border">
-                Cancelar
-            </a>
-        </div>
-    </EditForm>
-</div>
+                    <InputTextArea id="descricao"
+                                   class="form-control"
+                                   rows="4"
+                                   @bind-Value="materia.Descricao" />
+
+                    <ValidationMessage For="() => materia.Descricao" />
+                </div>
+            </div>
+
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i>
+                    @(Id.HasValue ? "Atualizar" : "Salvar")
+                </button>
+
+                <a href="/materia" class="btn btn-light border">
+                    Cancelar
+                </a>
+            </div>
+        </EditForm>
+    </div>
+}
 
 @code {
     private Materia materia = new();
+    private bool materiaEncontrado = true;
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    private string Titulo => Id.HasValue
+        ? "Editar Materia"
+        : "Cadastro de Materia";
+
+    protected override void OnParametersSet()
+    {
+        if (!Id.HasValue)
+        {
+            materia = new Materia();
+            materiaEncontrado = true;
+            return;
+        }
+
+        var materiaCarregado = dao.ObterPorId(Id.Value);
+
+        materiaEncontrado = materiaCarregado is not null;
+
+        if (materiaCarregado is not null)
+        {
+            materia = materiaCarregado;
+        }
+    }
 
     private void Salvar()
     {
-        MateriaDAO.Inserir(materia);
+        if (Id.HasValue)
+        {
+            dao.Atualizar(materia);
+        }
+        else
+        {
+            dao.Inserir(materia);
+        }
 
-        NavigationManager.NavigateTo("/materia");
+        NavigationManager.NavigateTo("/materias");
     }
 }
