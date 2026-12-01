@@ -1,5 +1,64 @@
-﻿<h3>Excluir</h3>
+﻿@page "/materias/excluir/{Id:int}"
+@rendermode InteractiveServer
+@using projetogrupo.DAO
+@using projetogrupo.Models
+@inject MateriaDAO dao
+@inject NavigationManager NavigationManager
 
+<PageTitle>Excluir Materia - Sistema de Controle de Matérias</PageTitle>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Excluir Materia</h2>
+    </div>
+</div>
+@if (!materiaEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Materia não encontrado.
+        <a href="/materias" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+        <div class="alert alert-danger" role="alert">
+            Tem certeza de que deseja excluir esta Materia? Esta ação não pode
+            ser desfeita.
+        </div>
+        <dl class="row mb-4">
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@materia.Nome</dd>
+            <dt class="col-sm-3">Descricao</dt>
+            <dd class="col-sm-9">@materia.Descricao</dd>
+        </dl>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+                <i class="bi bi-trash"></i> Excluir
+            </button>
+            <a href="/processos" class="btn btn-light border">
+                Cancelar
+            </a>
+        </div>
+    </div>
+}
 @code {
-
+    private Materia materia = new();
+    private bool materiaEncontrado = true;
+    [Parameter]
+    public int Id { get; set; }
+    protected override void OnParametersSet()
+    {
+        var materiaCarregado = dao.ObterPorId(Id);
+        materiaEncontrado = materiaCarregado is not null;
+        if (materiaCarregado is not null)
+        {
+            materia = materiaCarregado;
+        }
+    }
+    private void ConfirmarExclusao()
+    {
+        dao.Excluir(Id);
+        NavigationManager.NavigateTo("/materias");
+    }
 }

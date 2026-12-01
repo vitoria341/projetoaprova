@@ -1,5 +1,72 @@
-﻿<h3>Excluir</h3>
+﻿@page "/usuarios/excluir/{Id:int}"
+@rendermode InteractiveServer
+@using projetogrupo.DAO
+@using projetogrupo.Models
+@inject UsuarioDAO dao
+@inject NavigationManager NavigationManager
+
+<PageTitle>Excluir Usuario - Sistema de Controle de Usuarios</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Excluir Usuario</h2>
+    </div>
+</div>
+
+@if (!usuarioEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Usuario não encontrado.
+        <a href="/usuarios" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+        <div class="alert alert-danger" role="alert">
+            Tem certeza de que deseja excluir este Usuario? Esta ação não pode
+            ser desfeita.
+        </div>
+        <dl class="row mb-4">
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@usuario.Nome</dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@usuario.Email</dd>
+            <dt class="col-sm-3">Senha</dt>
+            <dd class="col-sm-9">@usuario.Senha</dd>
+        </dl>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+                <i class="bi bi-trash"></i> Excluir
+            </button>
+            <a href="/usuarios" class="btn btn-light border">
+                Cancelar
+            </a>
+        </div>
+    </div>
+}
 
 @code {
+    private Usuario usuario = new();
+    private bool usuarioEncontrado = true;
 
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var usuarioCarregado = dao.ObterPorId(Id);
+        usuarioEncontrado = usuarioCarregado is not null;
+        if (usuarioCarregado is not null)
+        {
+            usuario = usuarioCarregado;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        dao.Excluir(Id);
+        NavigationManager.NavigateTo("/usuarios");
+    }
 }

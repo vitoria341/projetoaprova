@@ -96,6 +96,15 @@ namespace projetogrupo.DAO
 
             comando.ExecuteNonQuery();
         }
+        public void Excluir(int id)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = "DELETE FROM topicos WHERE id_top = @id";
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@id", id);
+            comando.ExecuteNonQuery();
+        }
 
     }
 }

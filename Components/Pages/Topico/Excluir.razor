@@ -1,5 +1,68 @@
-﻿<h3>Excluir</h3>
+﻿@page "/topicos/excluir/{Id:int}"
+@rendermode InteractiveServer
+@using projetogrupo.DAO
+@using projetogrupo.Models
+@inject TopicoDAO dao
+@inject NavigationManager NavigationManager
+
+<PageTitle>Excluir Topico - Sistema de Controle de Tópicos</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Excluir Topico</h2>
+    </div>
+</div>
+
+@if (!topicoEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Topico não encontrado.
+        <a href="/topicos" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+        <div class="alert alert-danger" role="alert">
+            Tem certeza de que deseja excluir este Topico? Esta ação não pode
+            ser desfeita.
+        </div>
+        <dl class="row mb-4">
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@topico.Nome</dd>
+        </dl>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+                <i class="bi bi-trash"></i> Excluir
+            </button>
+            <a href="/topicos" class="btn btn-light border">
+                Cancelar
+            </a>
+        </div>
+    </div>
+}
 
 @code {
+    private Topico topico = new();
+    private bool topicoEncontrado = true;
 
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var topicoCarregado = dao.ObterPorId(Id);
+        topicoEncontrado = topicoCarregado is not null;
+        if (topicoCarregado is not null)
+        {
+            topico = topicoCarregado;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        dao.Excluir(Id);
+        NavigationManager.NavigateTo("/topicos");
+    }
 }

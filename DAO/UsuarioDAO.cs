@@ -104,5 +104,14 @@ namespace projetogrupo.DAO
 
             comando.ExecuteNonQuery();
         }
+        public void Excluir(int id)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = "DELETE FROM usuarios WHERE id_usu = @id";
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@id", id);
+            comando.ExecuteNonQuery();
+        }
     }
 }
