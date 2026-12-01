@@ -60,6 +60,56 @@ namespace projetogrupo.DAO
                 throw;
             }
         }
+
+        public Materia? ObterPorId(int id)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = @"SELECT id_mat, nome_mat, descricao_mat,
+            FROM materia 
+            WHERE id_mat = @id";
+
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@id", id);
+
+            using var leitor = comando.ExecuteReader();
+            if (!leitor.Read())
+            {
+                return null;
+            }
+            return new Materia
+            {
+                Id = leitor.GetInt32("id_mat"),
+                Nome = leitor.GetString("nome_mat"),
+                Descricao = leitor.GetString("descricao_mat"),
+            };
+        }
+
+        public void Atualizar(Materia materia)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = @"UPDATE materia 
+                SET nome_mat = @nome, 
+                    descricao_mat = @descricao, 
+                WHERE id_mat = @id";
+
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@nome", materia.Nome);
+            comando.Parameters.AddWithValue("@descricao", materia.Descricao);
+
+            comando.ExecuteNonQuery();
+        }
+
+        public void Excluir(int id)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = "DELETE FROM materia WHERE id_mat = @id";
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@id", id);
+            comando.ExecuteNonQuery();
+        }
     }
 }
    

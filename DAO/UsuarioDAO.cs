@@ -61,5 +61,58 @@ namespace projetogrupo.DAO
                 throw;
             }
         }
+
+        public Usuario? ObterPorId(int id)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = @"SELECT id_usu, nome_usu, email_usu, senha_usu,
+            FROM usuario 
+            WHERE id_usu = @id";
+
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@id", id);
+
+            using var leitor = comando.ExecuteReader();
+            if (!leitor.Read())
+            {
+                return null;
+            }
+            return new Usuario
+            {
+                Id = leitor.GetInt32("id_usu"),
+                Nome = leitor.GetString("nome_usu"),
+                Email = leitor.GetString("email_usu"),
+                Senha = leitor.GetString("senha_usu"),
+            };
+        }
+
+        public void Atualizar(Usuario usuario)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = @"UPDATE usuario 
+                SET nome_usu = @nome, 
+                    email_usu = @email, 
+                    senha_usu = @senha,
+                WHERE id_usu = @id";
+
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@nome", usuario.Nome);
+            comando.Parameters.AddWithValue("@email", usuario.Email);
+            comando.Parameters.AddWithValue("@senha", usuario.Senha);
+
+            comando.ExecuteNonQuery();
+        }
+
+        public void Excluir(int id)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = "DELETE FROM usuario WHERE id_usu = @id";
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@id", id);
+            comando.ExecuteNonQuery();
+        }
     }
 }

@@ -58,5 +58,53 @@ namespace projetogrupo.DAO
                 throw;
             }
         }
+
+
+        public Topico? ObterPorId(int id)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = @"SELECT id_top, nome_top,
+            FROM topico 
+            WHERE id_top = @id";
+
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@id", id);
+
+            using var leitor = comando.ExecuteReader();
+            if (!leitor.Read())
+            {
+                return null;
+            }
+            return new Topico
+            {
+                Id = leitor.GetInt32("id_top"),
+                Nome = leitor.GetString("nome_top"),
+            };
+        }
+
+        public void Atualizar(Topico topico)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = @"UPDATE topico 
+                SET nome_top = @nome, 
+                WHERE id_top = @id";
+
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@nome", topico.Nome);
+
+            comando.ExecuteNonQuery();
+        }
+
+        public void Excluir(int id)
+        {
+            using var con = _conexao.GetConnection();
+            const string sql = "DELETE FROM topico WHERE id_top = @id";
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
+            comando.Parameters.AddWithValue("@id", id);
+            comando.ExecuteNonQuery();
+        }
     }
 }
